@@ -1,0 +1,19 @@
+Causa identificada
+- O modal de criação de complemento montava o payload com `group_id`, `name`, `price`, `active` e `selectedFile` (imagem), mas o componente `AddonGroup.tsx` só repassava `group_id`, `name` e `price` para `createAddonItem`.
+- Sem o `selectedFile` o `FormData` não recebia o campo `image`, então o backend (multer) recebia `req.file = undefined`.
+- Além disso, o `AddonGroup` não passava `groupId` para o modal, fazendo o `group_id` chegar como `undefined` no payload retornado pelo modal (o `handleSaveAddon` corrigia parcialmente forçando `group.id`, mas mantinha a perda do arquivo).
+
+Correção aplicada
+- `AddonGroup.tsx`: o `handleSaveAddon` agora propaga todo o objeto `newItem` (incluindo `selectedFile`) e reforça o `group_id` correto usando spread (`{ ...newItem, group_id: group.id }`).
+- `AddonGroup.tsx`: o `CreateAddonItemModal` agora recebe `groupId={group.id}`, garantindo que o modal preencha o `payload.group_id` corretamente.
+- `AddonItem.tsx`: adicionada resolução da URL da imagem (`resolveAddonImage`) para montar o caminho completo (`/uploads/addons/<arquivo>`) com base no `API_BASE`. Agora, se o backend salva só o filename, a imagem aparece no frontend.
+
+Resultado esperado
+- O `FormData` de criação de complemento envia o campo `image` corretamente.
+- O backend volta a receber `req.file` preenchido e salva a imagem na pasta de uploads de addons.
+- As imagens de complementos passam a ser exibidas no catálogo (web e mobile) usando a URL correta.
+
+Etapa seguinte - Minha Loja (início)
+- Backend: criados endpoints `/store/me` e `PATCH /store/status` (StoreController) + rota `store.routes`. Migração adiciona campos operacionais na tabela `stores` (`is_online`, `logo_url`, `banner_url`, `since_year`, `rating`, `avg_prep_time`, `orders_today`, `orders_week`). Model `Store` atualizado.
+- Front: `AuthContext` agora expõe `refreshStore` e `updateStoreStatus`, consumindo os novos endpoints. Tela Home usa `StoreHero`/`StoreHighlights` (novo componente) para exibir status da loja, nota, tempos e pedidos, com toggle de abrir/fechar conectado ao backend.
+- Documentação: backend e app atualizados com os novos endpoints e fluxos.

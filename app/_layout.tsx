@@ -1,24 +1,41 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
-import { Stack } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
-import 'react-native-reanimated';
+import { Stack } from "expo-router";
+import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
+import { StyleSheet } from "react-native";
+import { useEffect } from "react";
+import * as NavigationBar from "expo-navigation-bar";
 
-import { useColorScheme } from '@/hooks/use-color-scheme';
-
-export const unstable_settings = {
-  anchor: '(tabs)',
-};
+// CONTEXTOS GLOBAIS
+import { AuthProvider } from "../app/context/AuthContext";        // 🔥 ADICIONADO
+import { AddonProvider } from "../app/context/AddonContext";
+import { CatalogProvider } from "../app/context/CatalogContext";
 
 export default function RootLayout() {
-  const colorScheme = useColorScheme();
+  useEffect(() => {
+    // Mantém navigation bar visível e estilizada
+    NavigationBar.setVisibilityAsync("visible");
+    NavigationBar.setBackgroundColorAsync("#000000");
+    NavigationBar.setButtonStyleAsync("light");
+  }, []);
 
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <Stack>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="modal" options={{ presentation: 'modal', title: 'Modal' }} />
-      </Stack>
-      <StatusBar style="auto" />
-    </ThemeProvider>
+    <SafeAreaProvider>
+      {/* 🔥 ORDEM CORRETA DOS PROVIDERS */}
+      <AuthProvider>
+        <CatalogProvider>
+          <AddonProvider>
+            <SafeAreaView style={styles.screen} edges={["top", "bottom"]}>
+              <Stack screenOptions={{ headerShown: false }} />
+            </SafeAreaView>
+          </AddonProvider>
+        </CatalogProvider>
+      </AuthProvider>
+    </SafeAreaProvider>
   );
 }
+
+const styles = StyleSheet.create({
+  screen: {
+    flex: 1,
+    backgroundColor: "#000", // evita transparência no Android
+  },
+});
