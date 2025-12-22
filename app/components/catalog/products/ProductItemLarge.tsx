@@ -8,15 +8,12 @@ import {
   Switch,
 } from "react-native";
 import { Feather } from "@expo/vector-icons";
+import { API_ORIGIN } from "../../../config/api";
 
 export default function ProductItemLarge({ product, onPress }) {
   const [active, setActive] = useState(product?.active ?? true);
 
-  const apiBase =
-    (process.env.EXPO_PUBLIC_API_URL || "http://192.168.0.102:3333/api").replace(
-      /\/api$/,
-      ""
-    );
+  const apiBase = API_ORIGIN;
 
   const rawImage = product?.image || product?.image_url || "";
   const imageUri =

@@ -1,18 +1,5 @@
 import React, { useState } from "react";
-import {
-  View,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  Image,
-  StyleSheet,
-  ScrollView,
-  SafeAreaView,
-  Platform,
-  KeyboardAvoidingView,
-  ActivityIndicator,
-  Alert,
-} from "react-native";
+import { View, Text, TextInput, TouchableOpacity, Image, StyleSheet, ScrollView, Platform, KeyboardAvoidingView, ActivityIndicator, Alert } from "react-native";
 import { useRouter } from "expo-router";
 
 export default function Step1Email() {
@@ -38,7 +25,7 @@ export default function Step1Email() {
       style={{ flex: 1 }}
       behavior={Platform.OS === "ios" ? "padding" : "height"}
     >
-      <SafeAreaView style={styles.safeArea}>
+      <View style={styles.safeArea}>
         <View style={styles.container}>
 
           {/* ================= HEADER ================= */}
@@ -107,7 +94,7 @@ export default function Step1Email() {
             </View>
           </ScrollView>
         </View>
-      </SafeAreaView>
+      </View>
     </KeyboardAvoidingView>
   );
 }

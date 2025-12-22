@@ -65,7 +65,7 @@ export default function Step1Type({ formData, setFormData, onNext, onBack }: Pro
         onPress={() => select("industrializado")}
       >
         <View style={styles.iconBox}>
-          <Feather name="barcode" size={32} color="#222" />
+          <Feather name="tag" size={32} color="#222" />
         </View>
 
         <View style={styles.textBox}>

@@ -1,16 +1,6 @@
 import React, { useEffect, useRef } from "react";
-import {
-  Dimensions,
-  Image,
-  ImageBackground,
-  SafeAreaView,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-  Animated,
-  Easing
-} from "react-native";
+import { Dimensions, Image, ImageBackground, StyleSheet, Text, TouchableOpacity, View, Animated, Easing } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 
 const { height } = Dimensions.get("window");
@@ -64,6 +54,7 @@ export default function Page() {
             source={require("../../assets/logo.png")}
             style={styles.logo}
           />
+          
         </Animated.View>
 
         {/* TEXTO ANIMADO */}
@@ -140,6 +131,14 @@ const styles = StyleSheet.create({
     shadowOpacity: 1,
     shadowRadius: 20,
     elevation: 20,
+  },
+
+  signature: {
+    marginTop: -8,
+    fontSize: 12,
+    color: "rgba(255,255,255,0.78)",
+    fontWeight: "600",
+    letterSpacing: 0.4,
   },
 
   textWrapper: {

@@ -14,17 +14,19 @@ import {
 } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useRouter } from "expo-router";
-import { useAuth } from "../context/AuthContext"; // 🔥 ADICIONADO
+import { useAuth } from "../context/AuthContext";
 
 const { width } = Dimensions.get("window");
 
 export default function LoginForm() {
   const router = useRouter();
-  const { login } = useAuth(); // 🔥 AGORA USAMOS O LOGIN DO CONTEXTO
+  const { login } = useAuth();
 
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
   const [loading, setLoading] = useState(false);
+  const [showSenha, setShowSenha] = useState(false);
+  const [remember, setRemember] = useState(true);
 
   const fade = useRef(new Animated.Value(0)).current;
   const slide = useRef(new Animated.Value(40)).current;
@@ -44,9 +46,16 @@ export default function LoginForm() {
     ]).start();
   }, []);
 
-  // ====================================================
-  // 🔥 LOGIN REAL USANDO AuthContext — CORREÇÃO FINAL
-  // ====================================================
+  useEffect(() => {
+    // Autofill se lembrar
+    (async () => {
+      const savedEmail = await AsyncStorage.getItem("login_email");
+      const savedPass = await AsyncStorage.getItem("login_pass");
+      if (savedEmail) setEmail(savedEmail);
+      if (savedPass) setSenha(savedPass);
+    })();
+  }, []);
+
   async function handleLogin() {
     const cleanEmail = email.replace(/[^a-zA-Z0-9@._-]/g, "").trim();
     const cleanSenha = senha.replace(/[^a-zA-Z0-9@._-]/g, "").trim();
@@ -58,10 +67,7 @@ export default function LoginForm() {
 
     try {
       setLoading(true);
-
-      // 🔥 AGORA O LOGIN PASSA PELO AuthContext
       const ok = await login(cleanEmail, cleanSenha);
-
       setLoading(false);
 
       if (!ok) {
@@ -69,9 +75,15 @@ export default function LoginForm() {
         return;
       }
 
-      // 🔥 LOGIN OK → IR PARA HOME
-      router.push("/(home)");
+      if (remember) {
+        await AsyncStorage.setItem("login_email", cleanEmail);
+        await AsyncStorage.setItem("login_pass", cleanSenha);
+      } else {
+        await AsyncStorage.removeItem("login_email");
+        await AsyncStorage.removeItem("login_pass");
+      }
 
+      router.push("/(home)");
     } catch (e) {
       console.log(e);
       Alert.alert("Erro", "Falha ao conectar ao servidor.");
@@ -80,10 +92,7 @@ export default function LoginForm() {
   }
 
   return (
-    <KeyboardAvoidingView
-      behavior={Platform.OS === "ios" ? "padding" : "height"}
-      style={styles.wrapper}
-    >
+    <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : "height"} style={styles.wrapper}>
       <View style={styles.background} />
 
       <Animated.View
@@ -97,10 +106,7 @@ export default function LoginForm() {
       >
         <View style={styles.logoWrapper}>
           <View style={styles.logoCircle}>
-            <Image
-              source={require("../../assets/logo.png")}
-              style={{ width: 34, height: 34, tintColor: "white" }}
-            />
+            <Image source={require("../../assets/logo.png")} style={{ width: 34, height: 34, tintColor: "white" }} />
           </View>
           <Text style={styles.logoText}>TupanApp</Text>
         </View>
@@ -129,10 +135,13 @@ export default function LoginForm() {
               style={styles.input}
               placeholder="Digite sua senha"
               placeholderTextColor="#9ca3af"
-              secureTextEntry
+              secureTextEntry={!showSenha}
               value={senha}
               onChangeText={setSenha}
             />
+            <TouchableOpacity style={styles.eyeBtn} onPress={() => setShowSenha((v) => !v)}>
+              <Text style={styles.eyeText}>{showSenha ? "🙈" : "👁️"}</Text>
+            </TouchableOpacity>
           </View>
 
           <TouchableOpacity>
@@ -140,14 +149,19 @@ export default function LoginForm() {
           </TouchableOpacity>
         </View>
 
-        <TouchableOpacity
-          style={styles.button}
-          onPress={handleLogin}
-          disabled={loading}
-        >
-          <Text style={styles.buttonText}>
-            {loading ? "Entrando..." : "Continuar"}
-          </Text>
+        <View style={styles.rememberRow}>
+          <TouchableOpacity
+            style={[styles.checkBox, remember && styles.checkBoxOn]}
+            onPress={() => setRemember((v) => !v)}
+            activeOpacity={0.7}
+          >
+            {remember && <Text style={styles.checkMark}>✓</Text>}
+          </TouchableOpacity>
+          <Text style={styles.rememberText}>Salvar dados para login rápido</Text>
+        </View>
+
+        <TouchableOpacity style={styles.button} onPress={handleLogin} disabled={loading}>
+          <Text style={styles.buttonText}>{loading ? "Entrando..." : "Continuar"}</Text>
         </TouchableOpacity>
 
         <View style={styles.footer}>
@@ -161,9 +175,6 @@ export default function LoginForm() {
   );
 }
 
-// ====================================================
-// ESTILOS — NENHUMA ALTERAÇÃO
-// ====================================================
 const styles = StyleSheet.create({
   wrapper: {
     flex: 1,
@@ -171,12 +182,10 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
   },
-
   background: {
     ...StyleSheet.absoluteFillObject,
     backgroundColor: "#ffffff",
   },
-
   card: {
     width: width * 0.9,
     maxWidth: 420,
@@ -189,7 +198,6 @@ const styles = StyleSheet.create({
     shadowRadius: 20,
     elevation: 10,
   },
-
   logoWrapper: {
     flexDirection: "row",
     alignItems: "center",
@@ -197,110 +205,107 @@ const styles = StyleSheet.create({
     gap: 12,
     marginBottom: 24,
   },
-
   logoCircle: {
     width: 56,
     height: 56,
-    borderRadius: 16,
-    backgroundColor: "#EA1D2C",
-    justifyContent: "center",
+    borderRadius: 28,
+    backgroundColor: "#e60012",
     alignItems: "center",
-    shadowColor: "#EA1D2C",
-    shadowOpacity: 0.4,
-    shadowRadius: 10,
+    justifyContent: "center",
+    shadowColor: "#e60012",
+    shadowOpacity: 0.3,
+    shadowRadius: 12,
     elevation: 6,
   },
-
-  logoText: {
-    fontSize: 34,
-    fontWeight: "900",
-    color: "#EA1D2C",
-    letterSpacing: -1,
-  },
-
+  logoText: { fontSize: 22, fontWeight: "900", color: "#e60012" },
   title: {
-    fontSize: 26,
-    fontWeight: "800",
-    textAlign: "center",
-    color: "#1a1a2e",
-    marginBottom: 6,
+    fontSize: 22,
+    fontWeight: "900",
+    color: "#111",
   },
-
   subtitle: {
-    textAlign: "center",
     fontSize: 15,
     color: "#6b7280",
-    marginBottom: 28,
+    marginBottom: 22,
+    marginTop: 4,
   },
-
   inputGroup: {
-    marginBottom: 18,
+    marginBottom: 16,
   },
-
   label: {
     fontSize: 14,
-    fontWeight: "600",
-    color: "#1a1a2e",
+    fontWeight: "800",
+    color: "#374151",
     marginBottom: 8,
   },
-
   inputBox: {
-    backgroundColor: "#f9fafb",
-    borderRadius: 14,
-    borderWidth: 2,
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#f3f4f6",
+    borderRadius: 12,
+    paddingHorizontal: 12,
+    borderWidth: 1,
     borderColor: "#e5e7eb",
-    paddingHorizontal: 14,
-    justifyContent: "center",
-    height: 54,
   },
-
   input: {
+    flex: 1,
+    height: 50,
+    fontSize: 15,
+    color: "#111",
+  },
+  eyeBtn: {
+    padding: 6,
+  },
+  eyeText: {
     fontSize: 16,
-    color: "#1a1a2e",
   },
-
   forgot: {
-    textAlign: "right",
     marginTop: 8,
-    fontWeight: "700",
-    fontSize: 14,
-    color: "#EA1D2C",
+    color: "#e60012",
+    fontWeight: "800",
+    alignSelf: "flex-end",
   },
-
+  rememberRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    marginBottom: 16,
+  },
+  checkBox: {
+    width: 20,
+    height: 20,
+    borderRadius: 5,
+    borderWidth: 1.5,
+    borderColor: "#e5e7eb",
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "#f9fafb",
+  },
+  checkBoxOn: {
+    borderColor: "#e60012",
+    backgroundColor: "#ffe3e6",
+  },
+  checkMark: { fontSize: 12, color: "#b10710", fontWeight: "900" },
+  rememberText: { color: "#4b5563", fontWeight: "700" },
   button: {
-    backgroundColor: "#EA1D2C",
-    height: 56,
+    marginTop: 8,
+    height: 52,
+    backgroundColor: "#e60012",
     borderRadius: 14,
     alignItems: "center",
     justifyContent: "center",
-    marginTop: 18,
-    shadowColor: "#EA1D2C",
-    shadowOpacity: 0.4,
-    shadowRadius: 10,
+    shadowColor: "#e60012",
+    shadowOpacity: 0.25,
+    shadowRadius: 8,
     elevation: 6,
   },
-
-  buttonText: {
-    color: "white",
-    fontSize: 18,
-    fontWeight: "700",
-  },
-
+  buttonText: { color: "#fff", fontSize: 16, fontWeight: "900" },
   footer: {
     flexDirection: "row",
     justifyContent: "center",
-    marginTop: 24,
+    gap: 6,
+    marginTop: 16,
   },
-
-  footerText: {
-    color: "#6b7280",
-    fontSize: 15,
-  },
-
-  footerLink: {
-    marginLeft: 6,
-    color: "#EA1D2C",
-    fontSize: 15,
-    fontWeight: "700",
-  },
+  footerText: { color: "#6b7280", fontWeight: "700" },
+  footerLink: { color: "#e60012", fontWeight: "900" },
 });

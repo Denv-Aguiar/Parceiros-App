@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, useEffect } from "react";
 import axios from "axios";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { API_URL } from "../config/api";
 
 interface AuthContextProps {
   user: any;
@@ -24,7 +25,7 @@ export function AuthProvider({ children }) {
   const [loading, setLoading] = useState(true);
 
   const api = axios.create({
-    baseURL: "http://192.168.0.102:3333/api",
+    baseURL: API_URL,
     timeout: 8000,
   });
 
@@ -66,6 +67,8 @@ export function AuthProvider({ children }) {
   // =======================================================
   async function login(email: string, senha: string) {
     try {
+      console.log("🔍 Tentando login em:", API_URL);
+      console.log("🔍 URL completa:", `${API_URL}/auth/login`);
       const { data } = await api.post("/auth/login", { email, senha });
 
       if (!data.ok) return false;
@@ -102,7 +105,10 @@ export function AuthProvider({ children }) {
     }
 
     try {
-      const { data } = await api.get("/me");
+      console.log("🔍 Tentando /me em:", API_URL);
+      const { data } = await api.get("/me", {
+        headers: { Authorization: `Bearer ${authToken}` },
+      });
 
       if (!data || !data.user) {
         await AsyncStorage.removeItem("token");
@@ -136,7 +142,9 @@ export function AuthProvider({ children }) {
   async function refreshStore() {
     if (!token) return;
     try {
-      const { data } = await api.get("/store/me");
+      const { data } = await api.get("/store/me", {
+        headers: { Authorization: `Bearer ${token}` },
+      });
       setStore(data);
     } catch (err) {
       console.log("Erro ao buscar loja (/store/me):", err);
@@ -193,3 +201,5 @@ export function AuthProvider({ children }) {
 export function useAuth() {
   return useContext(AuthContext);
 }
+
+export default AuthProvider;

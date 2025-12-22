@@ -8,44 +8,31 @@
     "scheme": "parceirosapp",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
-
     "ios": {
       "supportsTablet": true
     },
-
     "android": {
       "package": "com.vickagur.ParceirosApp",
-
-      /* 🔥 IMPEDIR TECLADO DE QUEBRAR A TELA */
       "softwareKeyboardLayoutMode": "resize",
       "windowSoftInputMode": "adjustResize",
-
-      /* 🔥 DESATIVA EDGE-TO-EDGE PARA NAO INVADIR OS BOTÕES */
       "edgeToEdgeEnabled": false,
-
-      /* 🔥 CONFIG NAVEGAÇÃO */
       "navigationBar": {
         "visible": "visible",
         "backgroundColor": "#000000",
         "barStyle": "light-content"
       },
-
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png",
         "backgroundColor": "#E6F4FE"
       },
-
-      /* 🔥 REMOVE O GESTO PREDITIVO (QUE BUGA NAVEGAÇÃO) */
       "predictiveBackGestureEnabled": false
     },
-
     "web": {
       "output": "static",
       "favicon": "./assets/images/favicon.png"
     },
-
     "plugins": [
       "expo-router",
       [
@@ -60,21 +47,19 @@
           }
         }
       ],
-      "expo-navigation-bar"
+      "expo-navigation-bar",
+      "expo-web-browser"
     ],
-
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
     },
-
     "extra": {
       "router": {},
       "eas": {
         "projectId": "7cd1d304-a9cd-45d9-9b4d-2f9ea959f9ee"
       }
     },
-
     "owner": "vickagur"
   }
 }

@@ -1,12 +1,5 @@
 import React, { useState } from "react";
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  ScrollView,
-  StyleSheet,
-  Alert,
-} from "react-native";
+import { View, Text, TouchableOpacity, ScrollView, StyleSheet, Alert } from "react-native";
 import { useRouter, useLocalSearchParams } from "expo-router";
 
 export default function Step4Servicos() {
@@ -41,6 +34,11 @@ export default function Step4Servicos() {
       return;
     }
 
+    const categoriaSlug =
+      selected.startsWith("Entregador") || selected.toLowerCase().includes("motoboy")
+        ? "entregador"
+        : selected;
+
     // Envia TODOS os dados necessários para Step5
     router.push({
       pathname: "/register/step5-comercio-info",
@@ -49,18 +47,16 @@ export default function Step4Servicos() {
         nome: String(nome),
         telefone: String(telefone),
         tipo_usuario: "servico",
-        categoria: selected,
+        categoria: categoriaSlug,
       },
     });
   };
 
   return (
     <View style={styles.container}>
-
-      {/* HEADER */}
       <View style={styles.header}>
         <TouchableOpacity onPress={() => router.back()}>
-          <Text style={styles.btnBackText}>✕</Text>
+          <Text style={styles.btnBackText}>‹</Text>
         </TouchableOpacity>
 
         <Text style={styles.headerTitle}>Tipo de Serviço</Text>
@@ -68,67 +64,39 @@ export default function Step4Servicos() {
         <View style={{ width: 40 }} />
       </View>
 
-      {/* CONTEÚDO */}
       <ScrollView contentContainerStyle={styles.content}>
-
         <Text style={styles.title}>Qual serviço você oferece?</Text>
-        <Text style={styles.subtitle}>
-          Escolha a categoria que melhor descreve seu trabalho
-        </Text>
+        <Text style={styles.subtitle}>Escolha a categoria que melhor descreve seu trabalho</Text>
 
-        {/* LISTA DE SERVIÇOS */}
         {servicos.map((item) => (
           <TouchableOpacity
             key={item}
-            style={[
-              styles.item,
-              selected === item && styles.itemSelected,
-            ]}
+            style={[styles.item, selected === item && styles.itemSelected]}
             onPress={() => setSelected(item)}
           >
-            <Text
-              style={[
-                styles.itemText,
-                selected === item && styles.itemTextSelected,
-              ]}
-            >
-              {item}
-            </Text>
+            <Text style={[styles.itemText, selected === item && styles.itemTextSelected]}>{item}</Text>
           </TouchableOpacity>
         ))}
-
       </ScrollView>
 
-      {/* BOTÕES */}
       <View style={styles.footer}>
         <TouchableOpacity onPress={() => router.back()}>
           <Text style={styles.btnFooterBack}>Voltar</Text>
         </TouchableOpacity>
 
-        <TouchableOpacity
-          disabled={!selected}
-          style={[
-            styles.btnNext,
-            !selected && { opacity: 0.4 },
-          ]}
-          onPress={handleNext}
-        >
+        <TouchableOpacity disabled={!selected} style={[styles.btnNext, !selected && { opacity: 0.4 }]} onPress={handleNext}>
           <Text style={styles.btnNextText}>Próxima Etapa</Text>
         </TouchableOpacity>
       </View>
-
     </View>
   );
 }
-
-/* ========== ESTILOS ========== */
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: "#fff",
   },
-
   header: {
     width: "100%",
     height: 80,
@@ -141,38 +109,32 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: "#eee",
   },
-
   btnBackText: {
     fontSize: 32,
     fontWeight: "900",
     color: "#E30000",
   },
-
   headerTitle: {
     fontSize: 18,
     fontWeight: "800",
     color: "#333",
   },
-
   content: {
     paddingHorizontal: 20,
     paddingTop: 25,
     paddingBottom: 100,
   },
-
   title: {
     fontSize: 24,
     fontWeight: "900",
     color: "#000",
   },
-
   subtitle: {
     fontSize: 15,
     color: "#666",
     marginTop: 6,
     marginBottom: 20,
   },
-
   item: {
     width: "100%",
     paddingVertical: 15,
@@ -181,52 +143,40 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     marginBottom: 12,
   },
-
   itemSelected: {
     backgroundColor: "#E30000",
   },
-
   itemText: {
     fontSize: 16,
     color: "#333",
     fontWeight: "600",
   },
-
   itemTextSelected: {
     color: "#fff",
     fontWeight: "800",
   },
-
   footer: {
-    position: "absolute",
-    bottom: 0,
-    width: "100%",
-    padding: 20,
-    paddingBottom: 35,
-    backgroundColor: "#fff",
-    borderTopWidth: 1,
-    borderTopColor: "#eee",
     flexDirection: "row",
     justifyContent: "space-between",
-    alignItems: "center",
+    paddingHorizontal: 20,
+    paddingVertical: 16,
+    borderTopWidth: 1,
+    borderTopColor: "#eee",
   },
-
   btnFooterBack: {
-    fontSize: 18,
-    color: "#E30000",
+    fontSize: 16,
     fontWeight: "700",
+    color: "#666",
   },
-
   btnNext: {
     backgroundColor: "#E30000",
-    paddingVertical: 14,
-    paddingHorizontal: 22,
-    borderRadius: 14,
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    borderRadius: 10,
   },
-
   btnNextText: {
     color: "#fff",
-    fontSize: 17,
+    fontSize: 16,
     fontWeight: "800",
   },
 });

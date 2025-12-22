@@ -48,3 +48,5 @@ export function AddonProvider({ children }) {
 export function useAddons() {
   return useContext(AddonContext);
 }
+
+export default AddonProvider;

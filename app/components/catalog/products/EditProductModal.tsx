@@ -18,11 +18,10 @@ import CreateAddonGroupModal from "../addons/CreateAddonGroupModal";
 import CreateAddonItemModal from "../addons/CreateAddonItemModal";
 import { useAuth } from "../../../context/AuthContext";
 import { CatalogContext } from "../../../context/CatalogContext";
+import { API_ORIGIN } from "../../../config/api";
 
 // API
-const API =
-  process.env.EXPO_PUBLIC_API_URL || "http://192.168.0.102:3333/api";
-const API_BASE = API.replace(/\/api$/, "");
+const API_BASE = API_ORIGIN;
 
 interface AddonItem {
   id: number;

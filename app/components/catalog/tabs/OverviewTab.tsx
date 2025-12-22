@@ -1,11 +1,5 @@
 import React, { useState, useContext } from "react";
-import {
-  View,
-  StyleSheet,
-  ScrollView,
-  Alert,
-  Text,
-} from "react-native";
+import { View, StyleSheet, ScrollView, Alert, Text, Platform } from "react-native";
 
 import CategorySection from "../categories/CategorySection";
 import ProductItemSmall from "../products/ProductItemSmall";
@@ -28,6 +22,7 @@ export default function OverviewTab() {
     loadProducts,
     deleteCategory,
     editCategory,
+    deleteProduct: deleteProductApi,
   } = useContext(CatalogContext);
 
   // ========================================================
@@ -49,24 +44,24 @@ export default function OverviewTab() {
   //  DELETAR PRODUTO
   // ========================================================
   function deleteProduct(productId) {
+    const performDelete = async () => {
+      try {
+        await deleteProductApi(productId);
+        await loadProducts();
+      } catch (err) {
+        console.log("Erro ao deletar produto:", err);
+      }
+    };
+
+    if (Platform.OS === "web") {
+      const confirmed = typeof window !== "undefined" ? window.confirm("Tem certeza que deseja excluir?") : false;
+      if (confirmed) performDelete();
+      return;
+    }
+
     Alert.alert("Excluir produto", "Tem certeza que deseja excluir?", [
       { text: "Cancelar", style: "cancel" },
-      {
-        text: "Excluir",
-        style: "destructive",
-        onPress: async () => {
-          try {
-            await fetch(
-              `http://192.168.0.102:3333/api/products/${productId}`,
-              { method: "DELETE" }
-            );
-
-            loadProducts();
-          } catch (err) {
-            console.log("Erro ao deletar produto:", err);
-          }
-        },
-      },
+      { text: "Excluir", style: "destructive", onPress: performDelete },
     ]);
   }
 

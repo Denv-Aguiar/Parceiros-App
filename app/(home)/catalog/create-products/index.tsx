@@ -1,5 +1,6 @@
 import React, { useContext, useEffect, useMemo, useState } from "react";
-import { View, StyleSheet, SafeAreaView, Alert } from "react-native";
+import { View, StyleSheet, Alert } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 
 import HeaderProgress from "./HeaderProgress";
@@ -15,7 +16,7 @@ type Props = {
 
 export default function CreateProductScreen({ categoryId }: Props) {
   const router = useRouter();
-  const { createProduct, addonGroups, loadAddonGroups } = useContext(CatalogContext);
+  const { createProduct, addonGroups, loadAddonGroups, loadProducts } = useContext(CatalogContext);
 
   const normalizedCategory = useMemo(() => {
     if (!categoryId) return null;
@@ -75,8 +76,6 @@ export default function CreateProductScreen({ categoryId }: Props) {
         price: formData.price || "0",
         stockQty: formData.stockControl ? formData.stockQty || 0 : null,
       };
-
-      await createProduct(payload);
 
       await createProduct(payload);
 

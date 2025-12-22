@@ -9,10 +9,10 @@ import {
 } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
+import { API_ORIGIN } from "../../../config/api";
 
 // Base para montar URLs das imagens
-const API = process.env.EXPO_PUBLIC_API_URL || "http://192.168.0.102:3333/api";
-const API_BASE = API.replace(/\/api$/, "");
+const API_BASE = API_ORIGIN;
 
 function resolveAddonImage(image?: string | null) {
   if (!image) return "https://via.placeholder.com/80";

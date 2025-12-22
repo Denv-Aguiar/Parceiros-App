@@ -43,3 +43,5 @@ const map: Record<OrderStatus, StatusMeta> = {
 };
 
 export const getStatusMeta = (status: OrderStatus) => map[status];
+
+export default getStatusMeta;

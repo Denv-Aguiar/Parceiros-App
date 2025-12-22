@@ -1,37 +1,26 @@
-import React, { useState, useContext } from "react";
-import {
-  View,
-  Text,
-  StyleSheet,
-  Image,
-  TouchableOpacity,
-  Switch,
-  Modal,
-} from "react-native";
+import React, { useState } from "react";
+import { View, Text, StyleSheet, Image, TouchableOpacity, Switch, Modal } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
+import { API_ORIGIN } from "../../../config/api";
 
-import { CatalogContext } from "../../../context/CatalogContext";
+type Props = {
+  product: any;
+  onEdit?: (id: number) => void;
+  onDelete?: (id: number) => void;
+  onToggle?: (active: boolean) => void;
+};
 
-export default function ProductItemSmall({ product, onEdit }) {
+export default function ProductItemSmall({ product, onEdit, onDelete, onToggle }: Props) {
   const router = useRouter();
-
-  const { toggleProductStatus, deleteProduct } = useContext(CatalogContext);
 
   const [active, setActive] = useState(product.active ?? true);
   const [showMenu, setShowMenu] = useState(false);
 
-  const apiBase =
-    (process.env.EXPO_PUBLIC_API_URL || "http://192.168.0.102:3333/api").replace(
-      /\/api$/,
-      ""
-    );
+  const apiBase = API_ORIGIN;
 
   const rawImage = product?.image || product?.image_url || "";
-  const imageUri =
-    rawImage && rawImage.startsWith("/uploads")
-      ? `${apiBase}${rawImage}`
-      : rawImage || null;
+  const imageUri = rawImage && rawImage.startsWith("/uploads") ? `${apiBase}${rawImage}` : rawImage || null;
 
   return (
     <TouchableOpacity
@@ -40,24 +29,16 @@ export default function ProductItemSmall({ product, onEdit }) {
       onPress={() => {
         onEdit?.(product.id);
       }}
-
     >
       {/* IMAGEM */}
-      <Image
-        source={
-          imageUri
-            ? { uri: imageUri }
-            : require("../../../../assets/dummy/donut-bg.png")
-        }
-        style={styles.image}
-      />
+      <Image source={imageUri ? { uri: imageUri } : require("../../../../assets/dummy/donut-bg.png")} style={styles.image} />
 
-      {/* INFORMAÇÕES */}
+      {/* INFORMAÇÕ̃ES */}
       <View style={styles.info}>
         <Text style={styles.name}>{product.name}</Text>
         <Text style={styles.price}>R$ {Number(product.price).toFixed(2)}</Text>
 
-        <Text style={styles.addons}>Abrir complementos →</Text>
+        <Text style={styles.addons}>Abrir complementos ƒÅ'</Text>
       </View>
 
       {/* AÇÕES */}
@@ -68,35 +49,27 @@ export default function ProductItemSmall({ product, onEdit }) {
             onValueChange={() => {
               const newState = !active;
               setActive(newState);
-              toggleProductStatus(product.id, newState);
+              onToggle?.(newState);
             }}
             trackColor={{ false: "#d1d1d1", true: "#8ec5ff" }}
             thumbColor={active ? "#007AFF" : "#f4f3f4"}
           />
         </TouchableOpacity>
 
-        <TouchableOpacity
-          style={styles.moreButton}
-          activeOpacity={0.6}
-          onPress={() => setShowMenu(true)}
-        >
+        <TouchableOpacity style={styles.moreButton} activeOpacity={0.6} onPress={() => setShowMenu(true)}>
           <Feather name="more-vertical" size={22} color="#444" />
         </TouchableOpacity>
       </View>
 
       {/* MENU POPUP */}
       <Modal transparent visible={showMenu} animationType="fade">
-        <TouchableOpacity
-          style={styles.menuOverlay}
-          activeOpacity={1}
-          onPress={() => setShowMenu(false)}
-        >
+        <TouchableOpacity style={styles.menuOverlay} activeOpacity={1} onPress={() => setShowMenu(false)}>
           <View style={styles.menuBox}>
             <TouchableOpacity
               style={styles.menuItem}
               onPress={() => {
                 setShowMenu(false);
-                onEdit?.(product);
+                onEdit?.(product.id);
               }}
             >
               <Feather name="edit-3" size={18} color="#111" />
@@ -109,13 +82,11 @@ export default function ProductItemSmall({ product, onEdit }) {
               style={styles.menuItem}
               onPress={() => {
                 setShowMenu(false);
-                deleteProduct(product.id);
+                onDelete?.(product.id);
               }}
             >
               <Feather name="trash-2" size={18} color="#d00" />
-              <Text style={[styles.menuText, { color: "#d00" }]}>
-                Excluir produto
-              </Text>
+              <Text style={[styles.menuText, { color: "#d00" }]}>Excluir produto</Text>
             </TouchableOpacity>
           </View>
         </TouchableOpacity>

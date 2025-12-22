@@ -10,6 +10,7 @@ import {
   ActivityIndicator,
 } from "react-native";
 import { Feather } from "@expo/vector-icons";
+import { API_URL } from "../../../config/api";
 
 export default function EditCategoryModal({
   visible,
@@ -17,7 +18,7 @@ export default function EditCategoryModal({
   category,
   loadCategories, // vindo do CatalogContext
 }) {
-  const API = "http://192.168.0.102:3333/api";
+  const API = API_URL;
 
   const [name, setName] = useState("");
   const [order, setOrder] = useState("");

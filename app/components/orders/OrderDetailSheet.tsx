@@ -1,15 +1,16 @@
 
 import React from "react";
-import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
+import { View, Text, TouchableOpacity, StyleSheet, ActivityIndicator } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import { Order, getStatusMeta } from "./StatusMeta";
 
 type Props = {
   order: Order;
   onClose: () => void;
+  loading?: boolean;
 };
 
-export default function OrderDetailSheet({ order, onClose }: Props) {
+export default function OrderDetailSheet({ order, onClose, loading }: Props) {
   const meta = getStatusMeta(order.status);
 
   return (
@@ -35,6 +36,13 @@ export default function OrderDetailSheet({ order, onClose }: Props) {
           </View>
           <Text style={styles.sheetStatusText}>{`SLA ${order.slaMinutes} min - ${order.deliveryMethod === "entrega" ? "Entrega" : "Retirada"}`}</Text>
         </View>
+
+        {loading && (
+          <View style={styles.loadingBox}>
+            <ActivityIndicator size="small" color="#EA1D2C" />
+            <Text style={styles.loadingText}>Carregando detalhes...</Text>
+          </View>
+        )}
 
         <View style={styles.timelineBox}>
           {order.timeline.map((step, index) => (
@@ -138,6 +146,13 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     marginBottom: 12,
   },
+  loadingBox: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    marginBottom: 12,
+  },
+  loadingText: { color: "#6B7280", fontWeight: "600" },
   statusChip: {
     borderRadius: 12,
     paddingVertical: 8,

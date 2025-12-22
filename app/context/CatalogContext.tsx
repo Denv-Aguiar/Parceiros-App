@@ -3,7 +3,8 @@ import axios from "axios";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useAuth } from "./AuthContext";
 // 💡 CORREÇÃO CRÍTICA: Importar Platform para lógica condicional (se usada)
-import { Platform } from "react-native"; 
+import { Platform, AppState } from "react-native";
+import { API_URL } from "../config/api"; 
 
 type CatalogContextValue = {
   storeId: number | null;
@@ -20,6 +21,7 @@ type CatalogContextValue = {
   loadProducts: () => Promise<void>;
   createProduct: (payload: any) => Promise<any>;
   updateProduct: (id: number, payload: any) => Promise<any>;
+  deleteProduct: (id: number) => Promise<void>;
   loadAddonGroups: () => Promise<void>;
   createAddonGroup: (payload: {
     name: string;
@@ -43,8 +45,6 @@ type CatalogContextValue = {
 };
 
 export const CatalogContext = createContext<CatalogContextValue>({} as any);
-
-const API_URL = process.env.EXPO_PUBLIC_API_URL || "http://192.168.0.102:3333/api";
 
 export function CatalogProvider({ children }) {
   const { token, store } = useAuth();
@@ -237,6 +237,16 @@ export function CatalogProvider({ children }) {
     }
   }
 
+  async function deleteProduct(id: number) {
+    try {
+      await api.delete(`/products/${id}`);
+      await Promise.all([loadProducts(), loadCategories()]);
+    } catch (err) {
+      console.log("Erro ao excluir produto:", err);
+      throw err;
+    }
+  }
+
   // ============================
   // COMPLEMENTOS
   // ============================
@@ -387,6 +397,18 @@ async function createAddonItem(payload: any) {
     }
   }, [storeId]);
 
+  // Atualiza em tempo real quando o app volta para o primeiro plano
+  useEffect(() => {
+    const sub = AppState.addEventListener("change", (state) => {
+      if (state === "active" && storeId) {
+        loadCategories();
+        loadProducts();
+        loadAddonGroups();
+      }
+    });
+    return () => sub.remove();
+  }, [storeId]);
+
   const value: CatalogContextValue = {
     storeId,
     categories,
@@ -399,6 +421,7 @@ async function createAddonItem(payload: any) {
     loadProducts,
     createProduct,
     updateProduct,
+    deleteProduct,
     loadAddonGroups,
     createAddonGroup,
     createAddonItem,
@@ -410,3 +433,5 @@ async function createAddonItem(payload: any) {
 
   return <CatalogContext.Provider value={value}>{children}</CatalogContext.Provider>;
 }
+
+export default CatalogProvider;

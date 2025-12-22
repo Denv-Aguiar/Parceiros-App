@@ -7,7 +7,7 @@ type StoreHeroProps = {
   onToggle: (value: boolean) => Promise<void>;
 };
 
-export function StoreHero({ store, onToggle }: StoreHeroProps) {
+export default function StoreHero({ store, onToggle }: StoreHeroProps) {
   const [loading, setLoading] = useState(false);
   const isOnline = store?.is_online ?? true;
 

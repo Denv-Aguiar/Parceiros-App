@@ -42,6 +42,8 @@ function cpfValido(cpf: string) {
   return true;
 }
 
+import { API_URL } from "../../config/api";
+
 export default function Step5Final() {
   const router = useRouter();
   const params = useLocalSearchParams();
@@ -138,7 +140,7 @@ export default function Step5Final() {
     setLoading(true);
 
     try {
-      const response = await fetch("http://192.168.0.102:3333/api/auth/register", {
+      const response = await fetch(`${API_URL}/auth/register`, {
         method: "POST",
         headers: { Accept: "application/json", "Content-Type": "application/json" },
 

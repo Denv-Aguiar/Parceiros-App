@@ -1,20 +1,9 @@
 import React, { useState, useContext, useRef } from "react";
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  Image,
-  TextInput,
-  Switch,
-  Modal,
-  ScrollView,
-  SafeAreaView,
-  Platform,
-} from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity, Image, TextInput, Switch, Modal, ScrollView, Platform, Alert } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { Feather } from "@expo/vector-icons";
+import * as ImagePicker from "expo-image-picker";
 
-// ⭐ ADIÇÃO NECESSÁRIA
 import { CatalogContext } from "../../../context/CatalogContext";
 
 interface Props {
@@ -24,14 +13,7 @@ interface Props {
   onBack: () => void;
 }
 
-export default function Step2Info({
-  formData,
-  setFormData,
-  onNext,
-  onBack,
-}: Props) {
-
-  // ⭐ ADIÇÃO NECESSÁRIA
+export default function Step2Info({ formData, setFormData, onNext, onBack }: Props) {
   const catalog = useContext(CatalogContext);
 
   const [showServeModal, setShowServeModal] = useState(false);
@@ -41,18 +23,41 @@ export default function Step2Info({
     setFormData({ ...formData, [field]: value });
   }
 
-  const imageUri =
-    typeof formData.image === "string"
-      ? formData.image
-      : formData.image?.uri || null;
+  const imageUri = typeof formData.image === "string" ? formData.image : formData.image?.uri || null;
 
-  function openPicker() {
+  async function openPicker() {
     if (Platform.OS === "web") {
       fileInputRef.current?.click();
-    } else {
-      // TODO: integrar expo-image-picker para mobile
-      console.log("Seleção de imagem disponível apenas no web por enquanto.");
+      return;
     }
+
+    const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (!permission.granted) {
+      Alert.alert("Permissão necessária", "Autorize o acesso às fotos para enviar a imagem do produto.");
+      return;
+    }
+
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ImagePicker.MediaTypeOptions.Images,
+      allowsEditing: true,
+      quality: 0.8,
+    });
+
+    if (result.canceled) return;
+
+    const asset = result.assets?.[0];
+    if (!asset?.uri) return;
+
+    const nameFromUri = asset.uri.split("/").pop() || "image.jpg";
+
+    setFormData({
+      ...formData,
+      image: {
+        uri: asset.uri,
+        name: nameFromUri,
+        type: asset.mimeType || "image/jpeg",
+      },
+    });
   }
 
   function onFileChange(e: React.ChangeEvent<HTMLInputElement>) {
@@ -73,10 +78,7 @@ export default function Step2Info({
 
   return (
     <SafeAreaView style={styles.container}>
-      <ScrollView
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={styles.scrollContent}
-      >
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
         {/* ====== HEADER ====== */}
         <Text style={styles.stepText}>2 de 4</Text>
 
@@ -87,17 +89,11 @@ export default function Step2Info({
           {imageUri ? (
             <Image source={{ uri: imageUri }} style={styles.image} />
           ) : (
-            <Image
-              source={require("../../../../assets/dummy/donut-bg.png")}
-              style={styles.imagePlaceholderImg}
-            />
+            <Image source={require("../../../../assets/dummy/donut-bg.png")} style={styles.imagePlaceholderImg} />
           )}
 
           <View style={styles.imageButtons}>
-            <TouchableOpacity
-              style={styles.iconBtn}
-              onPress={() => update("image", null)}
-            >
+            <TouchableOpacity style={styles.iconBtn} onPress={() => update("image", null)}>
               <Feather name="trash-2" size={20} color="#fff" />
             </TouchableOpacity>
 
@@ -106,13 +102,7 @@ export default function Step2Info({
             </TouchableOpacity>
 
             {Platform.OS === "web" && (
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept="image/*"
-                style={{ display: "none" }}
-                onChange={onFileChange}
-              />
+              <input ref={fileInputRef} type="file" accept="image/*" style={{ display: "none" }} onChange={onFileChange} />
             )}
           </View>
         </View>
@@ -125,12 +115,7 @@ export default function Step2Info({
 
         {/* ====== NOME ====== */}
         <Text style={styles.sectionLabel}>Nome do produto*</Text>
-        <TextInput
-          style={styles.input}
-          placeholder="Ex: Picanha Artesanal"
-          value={formData.name}
-          onChangeText={(t) => update("name", t)}
-        />
+        <TextInput style={styles.input} placeholder="Ex: Picanha Artesanal" value={formData.name} onChangeText={(t) => update("name", t)} />
         <Text style={styles.counter}>{(formData.name || "").length}/80</Text>
 
         {/* ====== DESCRIÇÃO ====== */}
@@ -142,9 +127,7 @@ export default function Step2Info({
           value={formData.description}
           onChangeText={(t) => update("description", t)}
         />
-        <Text style={styles.counter}>
-          {(formData.description || "").length}/1000
-        </Text>
+        <Text style={styles.counter}>{(formData.description || "").length}/1000</Text>
 
         {/* ====== PREÇO ====== */}
         <Text style={styles.sectionLabel}>Preço*</Text>
@@ -157,22 +140,16 @@ export default function Step2Info({
             placeholder="0,00"
             keyboardType="numeric"
             value={formData.price}
-            onChangeText={(t) => update("price", t.replace(',', '.'))}
+            onChangeText={(t) => update("price", t.replace(",", "."))}
           />
         </View>
 
-        <Text style={styles.smallInfo}>
-          Informe o valor final que será exibido ao cliente.
-        </Text>
-
+        <Text style={styles.smallInfo}>Informe o valor final que será exibido ao cliente.</Text>
 
         {/* ====== ESTOQUE ====== */}
         <View style={styles.rowBetween}>
           <Text style={styles.sectionLabel}>Estoque</Text>
-          <Switch
-            value={formData.stockControl}
-            onValueChange={(v) => update("stockControl", v)}
-          />
+          <Switch value={formData.stockControl} onValueChange={(v) => update("stockControl", v)} />
         </View>
 
         {formData.stockControl && (
@@ -184,41 +161,20 @@ export default function Step2Info({
               value={formData.stockQty}
               onChangeText={(t) => update("stockQty", t)}
             />
-            <Text style={styles.smallInfo}>
-              Caso o estoque acabe, o produto será pausado automaticamente.
-            </Text>
+            <Text style={styles.smallInfo}>Caso o estoque acabe, o produto será pausado automaticamente.</Text>
           </View>
         )}
 
         {/* ====== DESTAQUE ====== */}
-        <Text style={[styles.sectionLabel, { marginTop: 25 }]}>
-          Destaque este produto
-        </Text>
-        <Text style={styles.smallInfo}>
-          Adicione mais detalhes para atrair mais clientes.
-        </Text>
-        <Switch
-          value={formData.featured}
-          onValueChange={(v) => update("featured", v)}
-          style={{ marginTop: 6 }}
-        />
+        <Text style={[styles.sectionLabel, { marginTop: 25 }]}>Destaque este produto</Text>
+        <Text style={styles.smallInfo}>Adicione mais detalhes para atrair mais clientes.</Text>
+        <Switch value={formData.featured} onValueChange={(v) => update("featured", v)} style={{ marginTop: 6 }} />
         {/* ====== RESTRIÇÕES ====== */}
-        <Text style={[styles.sectionLabel, { marginTop: 30 }]}>
-          Restrições alimentares
-        </Text>
-        <Text style={styles.smallInfo}>
-          Informe se seu produto é adequado a restrições alimentares.
-        </Text>
+        <Text style={[styles.sectionLabel, { marginTop: 30 }]}>Restrições alimentares</Text>
+        <Text style={styles.smallInfo}>Informe se seu produto é adequado a restrições alimentares.</Text>
 
         <View style={styles.tagsGrid}>
-          {[
-            "Vegetariano",
-            "Vegano",
-            "Orgânico",
-            "Sem lactose",
-            "Sem glúten",
-            "Sem açúcar",
-          ].map((tag) => {
+          {["Vegetariano", "Vegano", "Orgânico", "Sem lactose", "Sem glúten", "Sem açúcar"].map((tag) => {
             const active = formData.tags?.includes(tag);
 
             return (
@@ -232,18 +188,14 @@ export default function Step2Info({
                   update("tags", tags);
                 }}
               >
-                <Text style={[styles.tagText, active && styles.tagTextActive]}>
-                  {tag}
-                </Text>
+                <Text style={[styles.tagText, active && styles.tagTextActive]}>{tag}</Text>
               </TouchableOpacity>
             );
           })}
         </View>
 
         {/* ====== BEBIDAS ====== */}
-        <Text style={[styles.sectionLabel, { marginTop: 30 }]}>
-          Em caso de bebidas
-        </Text>
+        <Text style={[styles.sectionLabel, { marginTop: 30 }]}>Em caso de bebidas</Text>
 
         <View style={styles.tagsGrid}>
           {["Gelada", "Alcoólica", "Natural"].map((tag) => {
@@ -260,9 +212,7 @@ export default function Step2Info({
                   update("drinks", drinks);
                 }}
               >
-                <Text style={[styles.tagText, active && styles.tagTextActive]}>
-                  {tag}
-                </Text>
+                <Text style={[styles.tagText, active && styles.tagTextActive]}>{tag}</Text>
               </TouchableOpacity>
             );
           })}
@@ -271,13 +221,8 @@ export default function Step2Info({
         {/* ====== SERVE ATÉ ====== */}
         <Text style={styles.sectionLabel}>Serve até</Text>
 
-        <TouchableOpacity
-          style={styles.selectInput}
-          onPress={() => setShowServeModal(true)}
-        >
-          <Text style={styles.selectValue}>
-            {formData.serve || "Selecione"}
-          </Text>
+        <TouchableOpacity style={styles.selectInput} onPress={() => setShowServeModal(true)}>
+          <Text style={styles.selectValue}>{formData.serve || "Selecione"}</Text>
           <Feather name="chevron-down" size={18} color="#777" />
         </TouchableOpacity>
 
@@ -293,12 +238,8 @@ export default function Step2Info({
             onChangeText={(t) => update("weight", t)}
           />
 
-          <TouchableOpacity
-            style={[styles.input, styles.unitSelector]}
-          >
-            <Text style={{ fontSize: 15 }}>
-              {formData.weightUnit || "g"}
-            </Text>
+          <TouchableOpacity style={[styles.input, styles.unitSelector]}>
+            <Text style={{ fontSize: 15 }}>{formData.weightUnit || "g"}</Text>
           </TouchableOpacity>
         </View>
 
@@ -306,8 +247,7 @@ export default function Step2Info({
         <View style={styles.warningBox}>
           <Text style={styles.warningTitle}>Fique atento</Text>
           <Text style={styles.warningText}>
-            Lembre-se que você é responsável por todas as informações sobre os
-            itens, conforme nossos Termos e Condições.
+            Lembre-se que você é responsável por todas as informações sobre os itens, conforme nossos Termos e Condições.
           </Text>
         </View>
       </ScrollView>
@@ -318,13 +258,7 @@ export default function Step2Info({
           <View style={styles.modalBox}>
             <Text style={styles.modalTitle}>Serve até</Text>
 
-            {[
-              "Não se aplica",
-              "1 pessoa",
-              "2 pessoas",
-              "3 pessoas",
-              "4 ou mais pessoas",
-            ].map((item) => {
+            {["Não se aplica", "1 pessoa", "2 pessoas", "3 pessoas", "4 ou mais pessoas"].map((item) => {
               const active = formData.serve === item;
 
               return (
@@ -337,9 +271,7 @@ export default function Step2Info({
                   }}
                 >
                   <Text style={styles.modalItemText}>{item}</Text>
-                  <View
-                    style={[styles.radio, active && styles.radioActive]}
-                  />
+                  <View style={[styles.radio, active && styles.radioActive]} />
                 </TouchableOpacity>
               );
             })}
@@ -359,8 +291,6 @@ export default function Step2Info({
     </SafeAreaView>
   );
 }
-
-/* ======================= STYLES ======================= */
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#fff" },
@@ -466,7 +396,6 @@ const styles = StyleSheet.create({
 
   tagTextActive: { color: "#fff" },
 
-  /* --- SERVE ATÉ --- */
   selectInput: {
     marginTop: 10,
     backgroundColor: "#f7f7f7",
@@ -593,10 +522,9 @@ const styles = StyleSheet.create({
 
   nextText: { fontSize: 16, fontWeight: "600", color: "#fff" },
   pricePrefix: {
-  fontSize: 18,
-  fontWeight: "700",
-  marginRight: 10,
-  color: "#333",
-},
-
+    fontSize: 18,
+    fontWeight: "700",
+    marginRight: 10,
+    color: "#333",
+  },
 });

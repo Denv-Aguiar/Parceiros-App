@@ -12,33 +12,11 @@ import StoreStatusCard from "../components/StoreStatusCard";
 import Banners from "../components/home/Banners";
 
 import { useAuth } from "../context/AuthContext";
-
-// REMOVE ACENTOS
-function normalize(str: string) {
-  if (!str) return "";
-  return str
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .trim()
-    .toLowerCase();
-}
+import { getAllowedCategories, resolveHomeByCategory } from "../constants/access";
 
 export default function HomeScreen() {
-  const { user, store, loading, refreshStore, updateStoreStatus } = useAuth();
+  const { user, store, loading, refreshStore } = useAuth();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-
-  const allowed = [
-    "restaurante",
-    "lanchonete",
-    "hamburgueria",
-    "pizzaria",
-    "bar",
-    "espetaria",
-    "sorveteria",
-    "padaria",
-  ];
-
-  // ❌ REMOVIDO → não chamar loadUserData()
 
   if (loading) {
     return (
@@ -57,15 +35,20 @@ export default function HomeScreen() {
     );
   }
 
-  const normalized = normalize(store.categoria);
+  const access = resolveHomeByCategory(store.categoria);
+  const isGourmet = access?.home === "gourmet";
 
-  if (!allowed.includes(normalized)) {
+  if (!isGourmet) {
+    const allowedList = getAllowedCategories("gourmet").join(", ");
+    const targetHome = access ? `(home-${access.home})` : "(home-gourmet)";
+    const message = access
+      ? `Sua categoria "${store.categoria}" esta mapeada para ${targetHome} e ainda nao esta disponivel neste app.`
+      : `Sua categoria "${store.categoria}" nao tem acesso a home gourmet.`;
+
     return (
       <View style={styles.loadingContainer}>
-        <Text style={styles.errorText}>
-          Sua categoria <Text style={{ fontWeight: "bold" }}>{store.categoria}</Text>{" "}
-          não tem acesso ao painel Parceiros.
-        </Text>
+        <Text style={styles.errorText}>{message}</Text>
+        <Text style={styles.helperText}>Categorias habilitadas na home gourmet: {allowedList}.</Text>
       </View>
     );
   }
@@ -107,6 +90,7 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#F8F9FA" },
   scrollContainer: { paddingBottom: 40 },
   content: { paddingHorizontal: 16 },
-  loadingContainer: { flex: 1, justifyContent: "center", alignItems: "center" },
-  errorText: { color: "#D00", fontSize: 16, textAlign: "center", paddingHorizontal: 18 },
+  loadingContainer: { flex: 1, justifyContent: "center", alignItems: "center", paddingHorizontal: 18 },
+  errorText: { color: "#D00", fontSize: 16, textAlign: "center", fontWeight: "700", marginBottom: 8 },
+  helperText: { color: "#6B7280", fontSize: 14, textAlign: "center" },
 });
